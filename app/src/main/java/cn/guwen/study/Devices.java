@@ -106,7 +106,8 @@ abstract class Devices extends Page {
   Uri u=data==null?null:data.getData();
   if(code==SAVE_SOURCE&&u!=null){
    busy("正在保存源码…",p->{
-    try(InputStream in=getAssets().open(SOURCE_FILE);OutputStream out=getContentResolver().openOutputStream(u,"w")){
+    // Truncate an existing destination so a shorter ZIP leaves no stale directory at the end.
+    try(InputStream in=getAssets().open(SOURCE_FILE);OutputStream out=getContentResolver().openOutputStream(u,"wt")){
      if(out==null)throw new IOException();byte[] buf=new byte[32768];int len;
      while((len=in.read(buf))!=-1)out.write(buf,0,len);
     }return true;
