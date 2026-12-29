@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.jar binary
+gradlew.bat text eol=crlf
+gradle/wrapper/gradle-wrapper.properties -text whitespace=cr-at-eol
+app/src/main/assets/* -text whitespace=cr-at-eol
+LICENSE text eol=lf
+NOTICE text eol=lf

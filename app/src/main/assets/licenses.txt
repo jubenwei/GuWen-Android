@@ -1,0 +1,10 @@
+第三方资源与许可
+
+文字识别使用 PaddlePaddle PP-OCRv5 mobile det、rec ONNX 模型和配套字典（Apache 2.0）
+https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_rec_onnx
+https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx
+
+ONNX Runtime Android 1.24.3（Microsoft，MIT）
+Lucide 图标（ISC / MIT，转换为 Android 矢量图）
+拼音初稿使用 pypinyin 0.56.0（MIT），已按语境调整。
+相关许可全文随应用存放在 assets 目录。

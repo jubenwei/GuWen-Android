@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 jubenwei
+plugins { id 'com.android.application' }
+android {
+    namespace = 'cn.guwen.study'
+    compileSdk = 37
+    buildToolsVersion = '37.0.0'
+    buildFeatures { buildConfig = true }
+    defaultConfig {
+        applicationId = 'cn.guwen.study'
+        minSdk = 31
+        targetSdk = 37
+        versionCode = 6
+        versionName = '1.2.1'
+        ndk { abiFilters 'arm64-v8a','x86_64','armeabi-v7a' }
+    }
+    buildTypes { trial { debuggable false; signingConfig = signingConfigs.debug } }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    def localOrt = file('libs/ort.aar')
+    if (localOrt.isFile()) implementation files(localOrt)
+    else implementation('com.microsoft.onnxruntime:onnxruntime-android:1.24.3@aar') { transitive = false }
+}
+
+// Keep the license displayed in the app identical to the one published with the source.
+abstract class PrepareLicense extends DefaultTask {
+    @InputFile @PathSensitive(PathSensitivity.RELATIVE)
+    abstract RegularFileProperty getLicenseFile()
+    @InputFile @PathSensitive(PathSensitivity.RELATIVE)
+    abstract RegularFileProperty getGuideFile()
+    @InputFile @PathSensitive(PathSensitivity.RELATIVE)
+    abstract RegularFileProperty getNoticeFile()
+    @InputFile @Optional @PathSensitive(PathSensitivity.NONE)
+    abstract RegularFileProperty getSourceArchive()
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+    @TaskAction void prepare() {
+        def target = outputDir.file('guwen-license.txt').get().asFile
+        target.parentFile.mkdirs()
+        target.bytes = licenseFile.get().asFile.bytes
+        outputDir.file('guwen-notice.txt').get().asFile.bytes = noticeFile.get().asFile.bytes
+        outputDir.file('contributing.txt').get().asFile.bytes = guideFile.get().asFile.bytes
+        // Only embed a reviewed archive when explicitly supplied by the maintainer.
+        def bundle = outputDir.file('GuWen-Android.zip').get().asFile
+        if (sourceArchive.isPresent()) bundle.bytes = sourceArchive.get().asFile.bytes
+        else bundle.delete()
+    }
+}
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    def licenseFiles = tasks.register("prepare${variant.name.capitalize()}License", PrepareLicense) {
+        licenseFile.set(rootProject.layout.projectDirectory.file('LICENSE'))
+        noticeFile.set(rootProject.layout.projectDirectory.file('NOTICE'))
+        guideFile.set(rootProject.layout.projectDirectory.file('CONTRIBUTING.md'))
+        if (providers.gradleProperty('guwenSourceArchive').isPresent()) {
+            sourceArchive.set(rootProject.file(providers.gradleProperty('guwenSourceArchive').get()))
+        }
+    }
+    variant.sources.assets.addGeneratedSourceDirectory(licenseFiles, { it.outputDir })
+}
